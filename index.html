@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bead 24 - Premium Edition</title>
+    <style>
+        body {
+            background-color: #0f171e;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Screen Management */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            animation: cubic-bezier(0.4, 0, 0.2, 1) fadeIn 0.4s;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Vertical Homepage Styling */
+        .home-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 80vh;
+            max-height: 600px;
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            align-items: center;
+        }
+
+        /* Fancy Typography */
+        h1 {
+            font-size: 50px;
+            font-weight: 900;
+            margin: 0;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #00d2ff, #0066ff, #ff007f);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 4s linear infinite;
+            text-shadow: 0 0 30px rgba(0, 210, 255, 0.2);
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        .subtitle {
+            font-size: 22px;
+            color: #f5cd79;
+            margin-bottom: 25px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* Fancy Links & Credits */
+        .credits-link {
+            font-size: 13px;
+            color: #718093;
+            text-decoration: none;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            margin-top: auto;
+            padding: 10px;
+        }
+
+        .credits-link span {
+            color: #ff007f;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.4);
+        }
+
+        .credits-link:hover {
+            color: #ffffff;
+            transform: scale(1.03);
+        }
+
+        /* Premium Buttons Base */
+        .btn {
+            padding: 16px 0;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            width: 260px;
+            outline: none;
+        }
+
+        /* Palette Classes */
+        .btn-bot {
+            background: linear-gradient(135deg, #00a8ff, #0066ff);
+            color: white;
+        }
+        .btn-bot:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 102, 255, 0.4);
+        }
+
+        .btn-local {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+        }
+        .btn-local:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(142, 68, 173, 0.4);
+        }
+
+        .btn-easy { background-color: #2ed573; color: white; }
+        .btn-easy:hover { background-color: #22c160; transform: scale(1.03); }
+
+        .btn-medium { background-color: #ffa502; color: white; }
+        .btn-medium:hover { background-color: #e69500; transform: scale(1.03); }
+
+        .btn-hard { background-color: #ff4757; color: white; }
+        .btn-hard:hover { background-color: #ff2a3b; transform: scale(1.03); }
+
+        .btn-cinema { 
+            background: linear-gradient(45deg, #d32f2f, #aa00ff, #f57000);
+            color: white;
+            background-size: 200% 200%;
+            animation: gradientShift 4s ease infinite;
+        }
+        .btn-cinema:hover { transform: scale(1.06); box-shadow: 0 0 25px rgba(170, 0, 255, 0.5); }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Game Board Architecture */
+        #status {
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #ff6b6b;
+            letter-spacing: 0.5px;
+        }
+
+        #game-container {
+            position: relative;
+            width: 360px;
+            height: 500px;
+            background: #1c2732;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        svg {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 360px;
+            height: 500px;
+            pointer-events: none;
+        }
+
+        .board-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(9, 1fr);
+            width: 100%;
+            height: 100%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .intersection {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Token Elements */
+        .bead {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 6px 8px rgba(0,0,0,0.4);
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 3;
+        }
+
+        .bead.player { background: radial-gradient(circle, #ff6b6b, #ee5253); border: 2px solid #ff3838; }
+        .bead.bot { background: radial-gradient(circle, #1dd1a1, #10ac84); border: 2px solid #10ac84; }
+        .bead.selected { transform: scale(1.3); box-shadow: 0 0 20px #f5cd79; border-color: #f5cd79; }
+
+        .highlight {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: rgba(245, 205, 121, 0.85);
+            cursor: pointer;
+            box-shadow: 0 0 10px #f5cd79;
+            z-index: 3;
+        }
+        .highlight:hover { transform: scale(1.35); background-color: #f5cd79; }
+
+        .game-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .btn-ctrl { padding: 12px 25px; font-size: 14px; width: auto; margin: 0; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <div id="home-screen" class="screen active">
+        <div class="home-layout">
+            <h1>BEAD 24</h1>
+            
+            <div class="menu-buttons">
+                <button class="btn btn-bot" onclick="showScreen('difficulty-screen')">Play vs Bot</button>
+                <button class="btn btn-local" onclick="startLocalGame()">2 Players Mode</button>
+            </div>
+
+            <a class="credits-link" href="https://instagram.com/eren__lx" target="_blank">
+                Made by lovepreet singh aka <span>@eren__lx</span> on ig
+            </a>
+        </div>
+    </div>
+
+    <div id="difficulty-screen" class="screen">
+        <div class="subtitle">SELECT BOT DIFFICULTY</div>
+        <div class="menu-buttons">
+            <button class="btn btn-easy" onclick="startGame('easy')">Easy</button>
+            <button class="btn btn-medium" onclick="startGame('medium')">Medium</button>
+            <button class="btn btn-hard" onclick="startGame('hard')">Hard</button>
+            <button class="btn btn-cinema" onclick="startGame('absolute cinema')">Absolute Cinema</button>
+            <button class="btn btn-ctrl btn-hard" style="margin-top: 15px;" onclick="showScreen('home-screen')">Back</button>
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div id="status">Your Turn (Red)</div>
+        <div id="game-container">
+            <svg id="board-lines"></svg>
+            <div id="board" class="board-grid"></div>
+        </div>
+        <div class="game-controls">
+            <button class="btn btn-ctrl btn-medium" onclick="initGame()">Reset</button>
+            <button class="btn btn-ctrl btn-hard" onclick="showScreen('home-screen')">Exit</button>
+        </div>
+    </div>
+
+<script>
+    const ROWS = 9;
+    const COLS = 5;
+    let boardState = Array(ROWS * COLS).fill(null); 
+    let selectedIndex = null;
+    let validMoves = [];
+    let currentPlayer = 'player'; // 'player' (Red) or 'bot' (Green)
+    let gameOver = false;
+    let currentDifficulty = 'medium';
+    let isLocalMultiplayer = false; 
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function startGame(difficulty) {
+        currentDifficulty = difficulty;
+        isLocalMultiplayer = false;
+        showScreen('game-screen');
+        initGame();
+    }
+
+    function startLocalGame() {
+        isLocalMultiplayer = true;
+        showScreen('game-screen');
+        initGame();
+    }
+
+    function initGame() {
+        boardState.fill(null);
+        selectedIndex = null;
+        validMoves = [];
+        currentPlayer = 'player';
+        gameOver = false;
+        
+        updateStatusDisplay();
+
+        // Setup board matrix
+        for(let i=0; i<45; i++) {
+            if(i < 22) boardState[i] = 'bot'; 
+            else if (i === 22) boardState[i] = null; 
+            else boardState[i] = 'player'; 
+        }
+
+        renderBoard();
+        drawLines();
+    }
+
+    function updateStatusDisplay() {
+        let statusNode = document.getElementById('status');
+        if (gameOver) return;
+
+        if (isLocalMultiplayer) {
+            if (currentPlayer === 'player') {
+                statusNode.innerText = "Player 1 Turn (Red)";
+                statusNode.style.color = "#ff6b6b";
+            } else {
+                statusNode.innerText = "Player 2 Turn (Green)";
+                statusNode.style.color = "#1dd1a1";
+            }
+        } else {
+            if (currentPlayer === 'player') {
+                statusNode.innerText = `Your Turn (Red) | Mode: ${currentDifficulty}`;
+                statusNode.style.color = "#ff6b6b";
+            } else {
+                statusNode.innerText = "Bot is analyzing paths...";
+                statusNode.style.color = "#1dd1a1";
+            }
+        }
+    }
+
+    function drawLines() {
+        const svg = document.getElementById('board-lines');
+        svg.innerHTML = '';
+        const w = 360, h = 500;
+        const xStep = w / (COLS - 1);
+        const yStep = h / (ROWS - 1);
+
+        for(let r=0; r<ROWS; r++) {
+            svg.innerHTML += `<line x1="0" y1="${r*yStep}" x2="${w}" y2="${r*yStep}" stroke="#4a5568" stroke-width="2"/>`;
+        }
+        for(let c=0; c<COLS; c++) {
+            svg.innerHTML += `<line x1="${c*xStep}" y1="0" x2="${c*xStep}" y2="${h}" stroke="#4a5568" stroke-width="2"/>`;
+        }
+        for (let r = 0; r < ROWS - 1; r++) {
+            for (let c = 0; c < COLS - 1; c++) {
+                if ((r + c) % 2 === 0) {
+                    svg.innerHTML += `<line x1="${c*xStep}" y1="${r*yStep}" x2="${(c+1)*xStep}" y2="${(r+1)*yStep}" stroke="#4a5568" stroke-width="1.5"/>`;
+                    svg.innerHTML += `<line x1="${(c+1)*xStep}" y1="${r*yStep}" x2="${c*xStep}" y2="${(r+1)*yStep}" stroke="#4a5568" stroke-width="1.5"/>`;
+                }
+            }
+        }
+    }
+
+    function renderBoard() {
+        const boardNode = document.getElementById('board');
+        boardNode.innerHTML = '';
+
+        for (let i = 0; i < ROWS * COLS; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'intersection';
+
+            if (boardState[i] !== null) {
+                const bead = document.createElement('div');
+                bead.className = `bead ${boardState[i]}`;
+                if (selectedIndex === i) bead.classList.add('selected');
+                bead.addEventListener('click', () => handleBeadClick(i));
+                cell.appendChild(bead);
+            } else {
+                const moveObj = validMoves.find(m => m.to === i);
+                if (moveObj) {
+                    const tint = document.createElement('div');
+                    tint.className = 'highlight';
+                    tint.addEventListener('click', () => executeMove(moveObj));
+                    cell.appendChild(tint);
+                }
+            }
+            boardNode.appendChild(cell);
+        }
+        checkWinCondition();
+    }
+
+    function handleBeadClick(index) {
+        if (gameOver) return;
+        
+        // Block player from moving green beads if it's Single Player Bot mode
+        if (!isLocalMultiplayer && currentPlayer !== 'player') return;
+
+        // Ensure current active side only selects their own pieces
+        if (currentPlayer === 'player' && boardState[index] !== 'player') return;
+        if (currentPlayer === 'bot' && boardState[index] !== 'bot') return;
+
+        selectedIndex = index;
+        validMoves = getValidMovesForIndex(index, boardState[index]);
+        renderBoard();
+    }
+
+    function getValidMovesForIndex(index, side) {
+        let moves = [];
+        const r = Math.floor(index / COLS);
+        const c = index % COLS;
+        const directions = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]];
+
+        directions.forEach(([dr, dc]) => {
+            if (Math.abs(dr) === 1 && Math.abs(dc) === 1 && (r + c) % 2 !== 0) return;
+
+            const targetR = r + dr;
+            const targetC = c + dc;
+            
+            if (targetR >= 0 && targetR < ROWS && targetC >= 0 && targetC < COLS) {
+                const targetIndex = targetR * COLS + targetC;
+                
+                if (boardState[targetIndex] === null) {
+                    moves.push({ from: index, to: targetIndex, jump: false, captured: null });
+                } else if (boardState[targetIndex] !== side) {
+                    const jumpR = targetR + dr;
+                    const jumpC = targetC + dc;
+                    if (jumpR >= 0 && jumpR < ROWS && jumpC >= 0 && jumpC < COLS) {
+                        const jumpIndex = jumpR * COLS + jumpC;
+                        if (boardState[jumpIndex] === null) {
+                            moves.push({ from: index, to: jumpIndex, jump: true, captured: targetIndex });
+                        }
+                    }
+                }
+            }
+        });
+        return moves;
+    }
+
+    function executeMove(move) {
+        boardState[move.to] = boardState[move.from];
+        boardState[move.from] = null;
+        if (move.jump) boardState[move.captured] = null;
+
+        selectedIndex = null;
+        validMoves = [];
+        
+        // Turn cycle shifting logic fix
+        if (currentPlayer === 'player') {
+            currentPlayer = 'bot';
+            updateStatusDisplay();
+            renderBoard();
+            if (!isLocalMultiplayer && !gameOver) {
+                setTimeout(executeBotTurn, currentDifficulty === 'absolute cinema' ? 400 : 800);
+            }
+        } else {
+            currentPlayer = 'player';
+            updateStatusDisplay();
+            renderBoard();
+        }
+    }
+
+    function executeBotTurn() {
+        if (gameOver || isLocalMultiplayer) return;
+
+        let allBotMoves = [];
+        for (let i = 0; i < ROWS * COLS; i++) {
+            if (boardState[i] === 'bot') {
+                allBotMoves.push(...getValidMovesForIndex(i, 'bot'));
+            }
+        }
+
+        if (allBotMoves.length === 0) {
+            gameOver = true;
+            document.getElementById('status').innerText = "congratulations you won";
+            document.getElementById('status').style.color = "#4cd137";
+            return;
+        }
+
+        let captureMoves = allBotMoves.filter(m => m.jump);
+        let chosenMove = null;
+
+        if (currentDifficulty === 'easy') {
+            if (captureMoves.length > 0 && Math.random() > 0.6) {
+                chosenMove = captureMoves[Math.floor(Math.random() * captureMoves.length)];
+            } else {
+                chosenMove = allBotMoves[Math.floor(Math.random() * allBotMoves.length)];
+            }
+        } 
+        else if (currentDifficulty === 'medium') {
+            if (captureMoves.length > 0) {
+                chosenMove = captureMoves[Math.floor(Math.random() * captureMoves.length)];
+            } else {
+                chosenMove = allBotMoves[Math.floor(Math.random() * allBotMoves.length)];
+            }
+        } 
+        else {
+            if (captureMoves.length > 0) {
+                chosenMove = captureMoves[Math.floor(Math.random() * captureMoves.length)];
+            } else {
+                let safeMoves = allBotMoves.filter(m => {
+                    let originalToState = boardState[m.to];
+                    boardState[m.to] = 'bot';
+                    boardState[m.from] = null;
+                    
+                    let unsafe = false;
+                    for(let k=0; k<45; k++) {
+                        if(boardState[k] === 'player') {
+                            let pMoves = getValidMovesForIndex(k, 'player');
+                            if(pMoves.some(pm => pm.jump && pm.captured === m.to)) {
+                                unsafe = true;
+                                break;
+                            }
+                        }
+                    }
+                    boardState[m.from] = 'bot';
+                    boardState[m.to] = originalToState;
+                    return !unsafe;
+                });
+
+                if (safeMoves.length > 0) {
+                    chosenMove = safeMoves[Math.floor(Math.random() * safeMoves.length)];
+                } else {
+                    chosenMove = allBotMoves[Math.floor(Math.random() * allBotMoves.length)];
+                }
+            }
+        }
+
+        executeMove(chosenMove);
+    }
+
+    function checkWinCondition() {
+        let playerAlive = boardState.includes('player');
+        let botAlive = boardState.includes('bot');
+
+        if (!playerAlive) {
+            let statusNode = document.getElementById('status');
+            if (isLocalMultiplayer) {
+                statusNode.innerText = "Player 2 (Green) Wins!";
+                statusNode.style.color = "#1dd1a1";
+            } else {
+                statusNode.innerText = "defeat better luck next time";
+                statusNode.style.color = "#ff4757";
+            }
+            gameOver = true;
+        } else if (!botAlive) {
+            let statusNode = document.getElementById('status');
+            if (isLocalMultiplayer) {
+                statusNode.innerText = "Player 1 (Red) Wins!";
+                statusNode.style.color = "#ff6b6b";
+            } else {
+                statusNode.innerText = "congratulations you won";
+                statusNode.style.color = "#4cd137";
+            }
+            gameOver = true;
+        }
+    }
+</script>
+</body>
+</html>
